@@ -25,6 +25,12 @@ pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytor
 
 ### there we go with the old lady ####
 
+### prepare teminal in new session ###
+export MAMBA_ROOT_PREFIX=$HOME/micromamba
+eval "$($MAMBA_ROOT_PREFIX/bin/micromamba shell hook -s posix)"
+micromamba activate pyto
+
+
 
 some times working
 

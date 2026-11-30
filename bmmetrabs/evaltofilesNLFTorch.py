@@ -31,8 +31,9 @@ home_directory = os.path.expanduser( '~' )
 home_models = home_directory+'/sambashare/modelstf2/'
 home_data = home_directory+'/sambashare/nlf_data_files/'
 
+cs_joints3d_pat='joints3d_{}'
+cs_vertices3d_pat ='vertices3d_{}'
 
-#import tensorflow as tf --- load later well check some other things first 
 
 
 msgbarstart = '###e2f#######################################################\n'
@@ -331,13 +332,13 @@ def doimage(model,cano_all,marker_names,i,inpattern,fov_degrees,skeleton,max_det
 
 	joint_names = model.per_skeleton_joint_names[skeleton]	
 	joint_edges = model.per_skeleton_joint_edges[skeleton]
+	boxes = pred['boxes'].cpu().numpy()
 	#rearrange(pred)   
 	if create_json > 0 :
 #		p3d = pred['joints3d']
 #		p2d = pred['joints2d']
 		p3d = pred['poses3d']
 		p2d = pred['poses2d']
-		boxes = pred['boxes'].cpu().numpy()
 		DumpNLFjson(joint_names,marker_names,p3d,boxes,i,outputpatternjson)
 		
 #		boxes = []
@@ -374,11 +375,10 @@ def DumpNLFjson(joint_names,marker_names,poses3d,boxes,frame,pat):
     print('<-out',name)
     with open(name, 'w', encoding='utf-8') as jf:
         jdata = {}
+        jdata['version'] = 2
         jdata['boxes'] = []
         jdata['joints'] = []
         jdata['markers'] = []
-        jdata['joints3d'] = []
-        jdata['vertices3d'] = []
         marker_names = np.load(f'{home_data}/canonical_verts/MarkerNames{num_verts}.npy')
         for x, y, w, h in boxes[:, :4]:
           jdata['boxes'].append([x.astype(float),y.astype(float),w.astype(float),h.astype(float)])
@@ -388,25 +388,24 @@ def DumpNLFjson(joint_names,marker_names,poses3d,boxes,frame,pat):
 
         for joint in joint_names:
           jdata['joints'].append(joint)
-          
-        if len(poses3d[0]) > 0 :
-            T1,T2 = torch.split(poses3d[0], [num_verts,24],dim=-2)
+
+        for n in range(len(boxes)):
+            jointskey = cs_joints3d_pat.format(n)
+            verticeskey = cs_vertices3d_pat.format(n)
+            T1,T2 = torch.split(poses3d[n], [num_verts,24],dim=-2)
             vertices = T1.numpy(force=True)
             joints   = T2.numpy(force=True)
-            #print('vertices',vertices)
-            #print('joints',joints) 
+            jdata[jointskey] = []
+            jdata[verticeskey] = []
             # rotate
             if (True):
             	vertices[..., 1], vertices[..., 2] = vertices[..., 2], -vertices[..., 1]
             	joints[..., 1], joints[..., 2] = joints[..., 2], -joints[..., 1]
-
-
-            
             for ppose,joint, in zip(joints,joint_names):
-            	jdata['joints3d'].append([joint, ppose[0].astype(float) ,ppose[1].astype(float) , ppose[2].astype(float)])
-
+            	jdata[jointskey].append([joint, ppose[0].astype(float) ,ppose[1].astype(float) , ppose[2].astype(float)])
             for vert,mark in zip(vertices,marker_names):
-               jdata['vertices3d'].append([mark.astype(str),vert[0].astype(float) ,vert[1].astype(float) , vert[2].astype(float)])
+               jdata[verticeskey].append([mark.astype(str),vert[0].astype(float) ,vert[1].astype(float) , vert[2].astype(float)])   
+
 
         json.dump(jdata, jf, ensure_ascii=False, indent=4)
         jf.close()
@@ -546,31 +545,36 @@ def visualize_tofile(image, pred, joint_names, joint_edges,i,pat):
 
 def visualize_tofileClipped(name, pred, joint_names, joint_edges,i,pat):
 #    poses3d, poses2d = pred['joints3d'], pred['joints2d']
-    detections, poses3d, poses2d = pred['boxes'], pred['poses3d'], pred['poses2d']
+    detections, poses3d, poses2d = pred['boxes'].cpu().numpy(), pred['poses3d'], pred['poses2d']
 
     import matplotlib.pyplot as plt
     from PIL import Image
     # noinspection PyUnresolvedReferences
     from mpl_toolkits.mplot3d import Axes3D
     from matplotlib.patches import Rectangle
-    plt.switch_backend('TkAgg')
+    #no interacive display required 
+    #plt.switch_backend('TkAgg') 
     fig = plt.figure(figsize=(4, 3))
     image = np.asarray(Image.open(name))
     #image_ax.add_patch(Rectangle((0, 0), image.shape[2], image.shape[1], fill=False))
     plot_ax = fig.add_subplot(1, 1, 1)
+    for x, y, w, h in detections[:, :4]:
+        plot_ax.add_patch(Rectangle((x, y), w, h, fill=False))
+
     plot_ax.set_xlim(0, image.shape[1])
     plot_ax.set_ylim(0, image.shape[0])
     plot_ax.invert_yaxis()
     #print(repr(image))
     plot_ax.imshow(image)
     plot_ax.axis('off')
-    T1,T2 = torch.split(poses2d[0], [num_verts,24],dim=-2)
-    vertices = T1.numpy(force=True)
-    joints   = T2.numpy(force=True)
-    #print('vertices',vertices)
-    #print('joints',joints)            
+    for n in range(len(detections)):
+      T1,T2 = torch.split(poses2d[n], [num_verts,24],dim=-2)
+      vertices = T1.numpy(force=True)
+      joints   = T2.numpy(force=True)
+      #print('vertices',vertices)
+      #print('joints',joints)            
         
-    for pose2d in poses2d:
+      for pose2d in poses2d:
         for i_start, i_end in joint_edges:
             plot_ax.plot(*zip(joints[i_start], joints[i_end]), marker='o', markersize=2)
         plot_ax.scatter(*vertices.T, s=2)
