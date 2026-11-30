@@ -31,303 +31,6 @@ nOP_Box_Y = 'SB_y'
 nOB_ActionTimeScale = 'ActionTimeScale'
 nOB_FilterInc = 'FilterInc'
 
-
-joints_coco_19 =  [
-        "neck",
-        "nose",
-        "pelv",
-        "lsho",
-        "lelb",
-        "lwri",
-        "lhip",
-        "lkne",
-        "lank",
-        "rsho",
-        "relb",
-        "rwri",
-        "rhip",
-        "rkne",
-        "rank",
-        "leye",
-        "lear",
-        "reye",
-        "rear"
-    ]
-    
-    
-joints_mpi_inf_3dhp_28 = [
-#bones =  [
-        "thor",
-        "spi4",
-        "spi2",
-        "spin",
-        "pelv",
-        "neck",
-        "head",
-        "htop",
-        "lcla",
-        "lsho",
-        "lelb",
-        "lwri",
-        "lhan",
-        "rcla",
-        "rsho",
-        "relb",
-        "rwri",
-        "rhan",
-        "lhip",
-        "lkne",
-        "lank",
-        "lfoo",
-        "ltoe",
-        "rhip",
-        "rkne",
-        "rank",
-        "rfoo",
-        "rtoe"
-    ]
-      
-#   "skeleton": "smpl+head_30",
-joints_smpl_head_30 =[
-        "pelv_smpl",
-        "lhip_smpl",
-        "rhip_smpl",
-        "bell_smpl",
-        "lkne_smpl",
-        "rkne_smpl",
-        "spin_smpl",
-        "lank_smpl",
-        "rank_smpl",
-        "thor_smpl",
-        "ltoe_smpl",
-        "rtoe_smpl",
-        "neck_smpl",
-        "lcla_smpl",
-        "rcla_smpl",
-        "head_smpl",
-        "lsho_smpl",
-        "rsho_smpl",
-        "lelb_smpl",
-        "relb_smpl",
-        "lwri_smpl",
-        "rwri_smpl",
-        "lhan_smpl",
-        "rhan_smpl",
-        "htop_mpi_inf_3dhp",
-        "lear_coco",
-        "leye_coco",
-        "nose_coco",
-        "rear_coco",
-        "reye_coco"
-    ]
-    
-# "skeleton": "smpl+head_30OM",
-joints_smpl_head_30OM =[
-        "pelv_smpl",
-        "lhip_smpl",
-        "rhip_smpl",
-        "bell_smpl",
-        "lkne_smpl",
-        "rkne_smpl",
-        "spin_smpl",
-        "lank_smpl",
-        "rank_smpl",
-        "thor_smpl",
-        "ltoe_smpl",
-        "rtoe_smpl",
-        "neck_smpl",
-        "lcla_smpl",
-        "rcla_smpl",
-        "head_smpl",
-        "lsho_smpl",
-        "rsho_smpl",
-        "lelb_smpl",
-        "relb_smpl",
-        "lwri_smpl",
-        "rwri_smpl",
-        "lhan_smpl",
-        "rhan_smpl",
-        "htop_mpi_inf_3dhp",
-        "learcoco",
-        "leyecoco",
-        "nosecoco",
-        "rearcoco",
-        "reyecoco"
-    ]
-    
-    
-    
-    
-joints_all= [
-        "lhip",
-        "rhip",
-        "bell",
-        "lkne",
-        "rkne",
-        "spin",
-        "lank",
-        "rank",
-        "thor",
-        "ltoe",
-        "rtoe",
-        "neck",
-        "lcla",
-        "rcla",
-        "head",
-        "lsho",
-        "rsho",
-        "lelb",
-        "relb",
-        "lwri",
-        "rwri",
-        "lhan",
-        "rhan",
-        "pelv",
-        "head_h36m",
-        "head_muco",
-        "head_sailvos",
-        "htop_h36m",
-        "htop_muco",
-        "htop_sailvos",
-        "lank_cmu_panoptic",
-        "lank_h36m",
-        "lank_muco",
-        "lank_sailvos",
-        "lcla_muco",
-        "lear_cmu_panoptic",
-        "lear_sailvos",
-        "lelb_cmu_panoptic",
-        "lelb_h36m",
-        "lelb_muco",
-        "lelb_sailvos",
-        "leye_cmu_panoptic",
-        "leye_sailvos",
-        "lfin_h36m",
-        "lfoo_h36m",
-        "lfoo_muco",
-        "lhan_muco",
-        "lhan_sailvos",
-        "lhip_cmu_panoptic",
-        "lhip_h36m",
-        "lhip_muco",
-        "lhip_sailvos",
-        "lkne_cmu_panoptic",
-        "lkne_h36m",
-        "lkne_muco",
-        "lkne_sailvos",
-        "lsho_cmu_panoptic",
-        "lsho_h36m",
-        "lsho_muco",
-        "lsho_sailvos",
-        "lthu_h36m",
-        "ltoe_h36m",
-        "ltoe_muco",
-        "ltoe_sailvos",
-        "lwri_cmu_panoptic",
-        "lwri_h36m",
-        "lwri_muco",
-        "lwri_sailvos",
-        "neck_cmu_panoptic",
-        "neck_h36m",
-        "neck_muco",
-        "neck_sailvos",
-        "nose_cmu_panoptic",
-        "nose_sailvos",
-        "pelv_cmu_panoptic",
-        "pelv_h36m",
-        "pelv_muco",
-        "pelv_sailvos",
-        "rank_cmu_panoptic",
-        "rank_h36m",
-        "rank_muco",
-        "rank_sailvos",
-        "rcla_muco",
-        "rear_cmu_panoptic",
-        "rear_sailvos",
-        "relb_cmu_panoptic",
-        "relb_h36m",
-        "relb_muco",
-        "relb_sailvos",
-        "reye_cmu_panoptic",
-        "reye_sailvos",
-        "rfin_h36m",
-        "rfoo_h36m",
-        "rfoo_muco",
-        "rhan_muco",
-        "rhan_sailvos",
-        "rhip_cmu_panoptic",
-        "rhip_h36m",
-        "rhip_muco",
-        "rhip_sailvos",
-        "rkne_cmu_panoptic",
-        "rkne_h36m",
-        "rkne_muco",
-        "rkne_sailvos",
-        "rsho_cmu_panoptic",
-        "rsho_h36m",
-        "rsho_muco",
-        "rsho_sailvos",
-        "rthu_h36m",
-        "rtoe_h36m",
-        "rtoe_muco",
-        "rtoe_sailvos",
-        "rwri_cmu_panoptic",
-        "rwri_h36m",
-        "rwri_muco",
-        "rwri_sailvos",
-        "spi2_muco",
-        "spi4_muco",
-        "spin_h36m",
-        "spin_muco",
-        "spin_sailvos",
-        "thor_muco"
-    ]
-
-joints_picked= [
-        "lkne",
-        "rkne",
-        "spin",
-        "lank",
-        "rank",
-        "thor",
-        "ltoe",
-        "rtoe",
-        "neck",
-        "lcla",
-        "rcla",
-        "head",
-        "lsho",
-        "rsho",
-        "lelb",
-        "relb",
-        "lwri",
-        "rwri",
-        "lhan",
-        "rhan",
-        "pelv",
-        "htop_muco",
-        "lear_cmu_panoptic",
-        "leye_cmu_panoptic",
-        "leye_sailvos",
-        "lhip_h36m",
-        "nose_cmu_panoptic",
-        "pelv_h36m",
-        "rear_cmu_panoptic",
-        "reye_cmu_panoptic",
-        "reye_sailvos",
-        "rhip_h36m",
-    ]
-
-
-
-skel_list ={
-    "smpl+head_30OM":joints_smpl_head_30OM,
-    "smpl+head_30":joints_smpl_head_30,
-    "mpi_inf_3dhp_28":joints_mpi_inf_3dhp_28,
-    "coco_19":joints_coco_19,
-    "":joints_picked,
-    "all":joints_all
-    }
 #string constants
 cs_inputCollection = "NLF_Input"
 cs_vertices_3d     = "vertices3d"
@@ -795,91 +498,6 @@ class C_rawNLFData():
 
 
 
-def readnlf2D(name,frame,box,jPre,rx,ry,sf):
-    d_min = 100000.0
-    res_box = box
-    pname = 'pose2d' 
-    boxes = None
-    try: 
-        with open(name) as json_file:
-            data = json.load(json_file)
-    except:
-        print('except',name)
-        return res_box
-    '''
-    try:
-        failmsg = data['fail']
-        return res_box
-    except:
-        pass
-        #print('no fail')
-    '''
-    try:
-        gotpose = data[pname]
-    except:
-        print('no pose')
-        return res_box
-    try:
-        boxes = data['boxes']
-    except:
-        print('no boxes')
-    if (boxes):
-        print('DO BOXES')                
-        l =len(boxes)
-        if l>0:
-          xb = boxes[0][0]
-          yb = boxes[0][1]
-          res_box = [xb,yb]
-          d_min = (xb - box[0])*(xb - box[0]) +(yb - box[1])*(yb - box[1]) 
-        for nb in range(1,l):
-            xn = boxes[nb][0]
-            yn = boxes[nb][1]
-            dn = (xn - box[0])*(xn - box[0]) +(yn - box[1])*(yn - box[1])
-            print('dn',dn,'d_min',d_min)
-            if dn < d_min:
-                res_box = [xn,yn]
-                d_min = dn
-                pname='pose2d{0:d}'.format(nb+1)
-                print(pname)        
-    
-    p1 = data[pname]
-    if (not p1): return res_box
-    missmatch = 0
-    _rx=bpy.data.scenes[0].render.resolution_x
-    _ry=bpy.data.scenes[0].render.resolution_y
-    for joint in p1:
-        jName = jPre + joint[0]
-        #print(jName)
-        obj = bpy.data.objects.get(jName)
-        if (obj):
-            lx = (joint[1]-rx/2) / sf 
-            lz = (-joint[2]+ry/2) / sf
-            #lz = joint[3] / sf
-            ly = 0
-            fcu_x = obj.animation_data.action.fcurves[0]
-            fcu_y = obj.animation_data.action.fcurves[1]
-            fcu_z = obj.animation_data.action.fcurves[2]
-            fcu_x.keyframe_points.insert(frame,lx,options={'NEEDED','FAST'})
-            fcu_y.keyframe_points.insert(frame,ly,options={'NEEDED','FAST'})
-            fcu_z.keyframe_points.insert(frame,lz,options={'NEEDED','FAST'})
-        else:
-            missmatch += 1
-            #print('joint missmatch',jName)
-    print('Joints UnUsed:',100*missmatch/len(p1),'%')
-    return res_box        
-
-#More advanced animation, editing animation curves, building an spiral.
-def makeactions_2d():
-    for bone in bones:
-        obj = bpy.data.objects.get(bone)
-        print(obj)
-        if (obj) :
-            obj.animation_data_create()
-            obj.animation_data.action = bpy.data.actions.new(name=bone+'Action')
-            fcu_x = obj.animation_data.action.fcurves.new(data_path="location", index=0)
-            fcu_y = obj.animation_data.action.fcurves.new(data_path="location", index=1)
-            #fcu_z = obj.animation_data.action.fcurves.new(data_path="location", index=2)
-
 def makeactions_3d(joints,pre):
     n_reused = 0
     n_created = 0
@@ -1004,49 +622,7 @@ class read_nlf_info(bpy.types.Operator):
             res = data['end']
             obj['end_frame'] = res
 
-        return {'FINISHED'}
-
-'''
-pretty much pointless that way removed from UI 
-'''
-class push_down_joints_action(bpy.types.Operator):
-    bl_idname = "object.push_down_joints_action"
-    bl_label = "push_down_joints_action"
-
-    @classmethod
-    def poll(cls, context):
-        obj = context.active_object
-        i = 0
-        try:
-            i=obj["nlf"]
-        except: 
-            i = 0
-        return i>0
-    
-    def execute (self,context):
-        obj = context.active_object
-        pre = obj.name + '_'
-        try:
-            res = obj['skeleton']
-            joints = skel_list[res]
-        except:
-            print('missing joint list')
-            return {'CANCELLED'}
-            
-        for joint in joints:
-            obj = bpy.data.objects.get(pre+joint)
-            if (obj) :
-                if obj.animation_data is not None:
-                    action = obj.animation_data.action
-                    if action is not None:
-                        #print('push down Action', obj.name)
-                        track = obj.animation_data.nla_tracks.new()
-                        stript = track.strips.new(action.name, action.frame_range[0], action)
-                        obj.animation_data.action = None
-              
-        
-        return {'FINISHED'}        
-    
+        return {'FINISHED'}    
 
 class delete_childen_actions(bpy.types.Operator):
     bl_idname = "object.delete_children_actions"
@@ -1204,18 +780,7 @@ class import_nlf(bpy.types.Operator):
     
     def execute (self,context):
         obj = context.active_object
-        print('importNLFJson----------------Start' ) 
-        '''
-        try:
-            res = obj['skeleton']
-            joints = skel_list[res]
-            print('Object defined joints')
-        except:
-            print('## Manual joints ## in ',__file__,'line:',inspect.currentframe().f_lineno)
-            joints = joints_coco_19
-#           joints = joints_smpl_head_30 
-#            joints = joints_mpi_inf_3dhp_28
-        '''
+        print('importNLFJson----------------Start' )
         completeObjectProperties(obj)
         sf = obj["scaledidvisor"]
         tof=obj["tof"] 
@@ -1231,26 +796,14 @@ class import_nlf(bpy.types.Operator):
         print(file,start_frame,end_frame,incr)
         # read the joints from data 
         Name='{0:}{1:04d}.json'.format(file,start_frame)
-        #When we have all here set a filter with label _XXXX to pick up only one skeleton/joint model 
+        #Filter to select channels 
         pat= ''
-        #pat= '_smpl'
-        #pat= '_coco'
-        #pat= '__h36m'
-        #pat= '_gpa'
-        #pat= '_aspset'
-        #pat= '_smplx'
-        #pat= '_3doh'
-        #pat= '_3dpeople'
-        #pat= '_bmlmovi'
-        #pat= '_mads'
-        #pat= '_umpm'
-        #pat= '_bmhad'
-        #pat= '_totcap'
-        #pat= '_jta'
-        #pat= '_ikea'
-        #pat= '_human4d'
-        #pat= '_ghum'
-        #pat= '_kinectv2'
+        #pat= 'Hip_'
+        #pat= 'Ank_'
+        #pat= 'Chest_'
+        #pat= 'Belly_'
+        #pat= 'Ank_'
+        #pat= 'Wrist_'
         #pat= ''
         
         joints = readNLFJoints(Name,pat)
@@ -1288,7 +841,7 @@ class import_nlf(bpy.types.Operator):
         print('First',TheFilterCass.firstframe,'Last',TheFilterCass.lastframe)
         TheFilterCass.extract_all()
         fw = int (incr * frw / 100)      
-        for ch in TheFilterCass.joints:
+        for ch in TheFilterCass.joints: #broken with Markers Naming
             chstunt = ch
             if domirr :
                if chstunt[0] == 'r':
@@ -1362,72 +915,7 @@ class import_nlf(bpy.types.Operator):
         print('importNLFJson----------------End' )
         return {'FINISHED'}        
     
-    
-    
-class import_nlf2D(bpy.types.Operator):
-    bl_idname = "object.import_nlf2d_operator"
-    bl_label = "Import nlf 2d data"
-
-    @classmethod
-    def poll(cls, context):
-        obj = context.active_object
-        i = 0
-        try:
-            i=obj["nlf"]
-        except: 
-            i = 0
-        try:
-            p=obj["inpath"]
-            #print(p)
-            if p != None:
-                if os.path.exists(p):
-                    i=1
-                else: i =0
-        except: 
-            i = 0
-
-        return i>0
-    
-    def execute (self,context):
-        obj = context.active_object
-        print('importNLFJson----------------Start' ) 
-        try:
-            res = obj['skeleton']
-            joints = skel_list[res]
-            print('Object defined joints')
-        except:
-            print('## Manual joints ## in ',__file__,'line:',inspect.currentframe().f_lineno)
-            joints = joints_coco_19
-#           joints = joints_smpl_head_30 
-#            joints = joints_mpi_inf_3dhp_28
-        print(joints)
-        pre = obj.name + '_'
-        makejoints(obj,joints,pre) 
-        makeactions_3d_res = makeactions_3d(joints,pre)
-        file = obj['inpath']+obj["infile"] 
-        start_frame = obj["start_frame"]
-        incr = obj[nOB_FilterInc]
-        end_frame = obj["end_frame"] + incr
-        print(file,start_frame,end_frame,incr)
-        box = [0.0,0.0]
-        try:
-          sf = obj["scaledidvisor"]
-        except:
-          sf = 100
-          obj["scaledidvisor"] = sf
-        rx=bpy.data.scenes[0].render.resolution_x
-        ry=bpy.data.scenes[0].render.resolution_y
-        for i in range (start_frame ,end_frame,incr):
-            Name='{0:}{1:04d}.json'.format(file,i)
-            bpy.context.scene.frame_set(i)
-            print(Name)
-            box=readnlf2D(Name,i,box,pre,rx,ry,sf) 
-            print(box)
-        print('updated',makeactions_3d_res[0],'created',makeactions_3d_res[1],'of',makeactions_3d_res[2],'actions')
-        print('importNLFJson----------------End' )
-        return {'FINISHED'}        
-
-    
+     
 
 class make_nlf(bpy.types.Operator):
     bl_idname = "object.make_nlf_operator"
@@ -1448,19 +936,6 @@ class make_nlf(bpy.types.Operator):
         completeObjectProperties(obj)
         obj["nlf"] = 1  
         obj["~armature"] = '*none*'  
-
-        
-        #
-        #clear = lambda: os.system('clear')
-        #clear()
-#        print('NLFJson----------------Start' )     
-#        joints = joints_coco_19
-#        joints = joints_smpl_head_30
-#        joints = joints_mpi_inf_3dhp_28 
-#        print(joints)
-#        makejoints(obj,joints) 
-#        makeactions_3d(joints);
-#        print('NLFJson----------------End' )
         return {'FINISHED'}        
 
 def set_importpath(context, filepath, use_some_setting):
@@ -1479,13 +954,6 @@ def set_importpath(context, filepath, use_some_setting):
     try:
         with open(filepath) as json_file:
             data = json.load(json_file)
-            res = data['skeleton']
-            obj['skeleton'] = res
-            try:
-                j = skel_list[res]
-                print('skeleton:',res,'OK')
-            except:
-                print('***skeleton ? ****')
             res = data['start']
             obj['start_frame'] = res
             res = data['end']
@@ -1505,7 +973,7 @@ class findNLFData(Operator, ImportHelper):
     filename_ext = ".json"
 
     filter_glob = StringProperty(
-            default="*.json",
+            default="jobinfo.json",
             options={'HIDDEN'},
             maxlen=255,  # Max internal buffer length, longer would be clamped.
             )
@@ -1568,7 +1036,6 @@ class op_CreateArmature(bpy.types.Operator):
         print(self.bl_idname,path)
         scalediv = obj["scaledidvisor"]
         arm_obj=readArmatureRestPos(path,aName,dName,scalediv)
-        arm_obj['skeleton'] = obj['skeleton']
         arm_obj["nlf"] = 2
         try:
           arm_obj["~armature"] = obj["~armature"]
@@ -1662,7 +1129,6 @@ classes = (
     make_nlf,
     read_nlf_info,
     import_nlf,
-    import_nlf2D,
     NLFPanel,
     findNLFData,
     delete_childen_actions,
