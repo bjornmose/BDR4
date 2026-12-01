@@ -179,87 +179,6 @@ def readNLFJoints(name,pat):
     return(res)
 
 
-
-
-def readnlf(name,frame,box,jPre,sf):
-    d_min = 100000.0
-    res_box = box
-    _pname = cs_vertices_3d
-    boxes = None
-    try: 
-        with open(name) as json_file:
-            data = json.load(json_file)
-    except:
-        print('except',name)
-        return res_box
-    '''
-    try:
-        failmsg = data['fail']
-        return res_box
-    except:
-        pass
-        #print('no fail')
-    '''
-    #version override
-    try:
-        v = data['version']
-        if (v>1):
-           _pname = cs_vertices_3dv.format(0) 
-    except:
-        pass
-
-    try:
-        gotpose = data[_pname]
-    except:
-        print('no pose')
-        return res_box
-    try:
-        boxes = data['boxes']
-    except:
-        print('no boxes')
-    if (boxes):
-        print('DO BOXES')                
-        l =len(boxes)
-        if l>0:
-          xb = boxes[0][0]
-          yb = boxes[0][1]
-          res_box = [xb,yb]
-          d_min = (xb - box[0])*(xb - box[0]) +(yb - box[1])*(yb - box[1]) 
-        for nb in range(1,l):
-            xn = boxes[nb][0]
-            yn = boxes[nb][1]
-            dn = (xn - box[0])*(xn - box[0]) +(yn - box[1])*(yn - box[1])
-            print('dn',dn,'d_min',d_min)
-            if dn < d_min:
-                res_box = [xn,yn]
-                d_min = dn
-                _pname=cs_vertices_3dv.format(nb)
-                print(res_box,_pname)        
-    
-    p1 = data[_pname]
-    if (not p1): return res_box
-    missmatch = 0
-    for joint in p1:
-        jName = jPre + joint[0]
-        #print(jName)
-        obj = bpy.data.objects.get(jName)
-        if (obj):
-            lx = joint[1] / sf
-            ly = joint[2] / sf
-            lz = joint[3] / sf
-            fcu_x = obj.animation_data.action.fcurves[0]
-            fcu_y = obj.animation_data.action.fcurves[1]
-            fcu_z = obj.animation_data.action.fcurves[2]
-            fcu_x.keyframe_points.insert(frame,lx,options={'NEEDED','FAST'})
-            fcu_y.keyframe_points.insert(frame,ly,options={'NEEDED','FAST'})
-            fcu_z.keyframe_points.insert(frame,lz,options={'NEEDED','FAST'})
-        else:
-            missmatch += 1
-            #print('joint missmatch',jName)
-    #print('Joints UnUsed:',100*missmatch/len(p1),'%')
-    return res_box
-
-
 ''' 
 kind of man in the middle aproach
 collect a 3D track: (time[frame] location(x.y,z)) for each NLF joint
@@ -278,6 +197,8 @@ class C_rawNLFData():
         self.dir_Y = 1.
         self.window_size = 20
         self.outpath=''
+        self.fixedbox=-1
+        self.minNofBoxes=2
         pass
 
     def choose_box(self,pname,boxes):
@@ -318,8 +239,11 @@ class C_rawNLFData():
                 except:
                   pass
                 boxes = data['boxes'] # at least on box must be there
+                if (self.minNofBoxes > len(boxes)):
+                  print('Boxes Missing',frame)
+                  return
                 if (v>1): #earlier versions may have more boxes but no data
-                  pname = self.choose_box(pname,boxes)
+                    pname = self.choose_box(pname,boxes)
                 self.myData[frame] = data[pname]
                 self.joints = data[cs_markers]
                 self.myBoxes[frame] = boxes
@@ -350,6 +274,7 @@ class C_rawNLFData():
 
     def extract_channel(self,chname):
         channel = {}
+        prev = (0.,0.,0.)
         for frame in range (self.firstframe,self.lastframe+1):
             try:
               f = self.myData[frame]
@@ -360,9 +285,10 @@ class C_rawNLFData():
                   y = joint[2]
                   z = joint[3]
               channel[frame] = (x,y,z)
+              prev=(x,y,z)
             except: 
                 pass
-            channel[frame] = (x,y,z)
+            channel[frame] = prev
         return channel
 
 
@@ -574,6 +500,10 @@ def completeObjectProperties(obj):
         domirr=obj["domirr"] 
     except:
         obj["domirr"]=0
+    try:
+        mNofB=obj["mNofB"] 
+    except:
+        obj["mNofB"]=-1
     
 
         
@@ -665,84 +595,6 @@ class delete_childen(bpy.types.Operator):
           deleteObject(ch.name)
         return {'FINISHED'}        
 
-
-class _ETA():
-    def __init__(self,items):
-      try:
-        self.starttick =time.monotonic_ns()
-      except:
-        self.starttick =time.monotonic()*1000000000.      
-      self.curtick = self.starttick 
-      self.prevtick = self.curtick  
-      self.items =items
-      self.itemsdone =0
-      self.tpifs=0.
-      self.tpifloating=0.
-      self.slopefs=0.
-      self.slopefloating=0.
-      self.timelefs=0.
-      self.timeelapsed=0
-      self.timeleftfloating=0.
-      
-    
-    #@classmethod
-    def ticknow(self,itdone,plen):
-     prevtpifs = self.tpifs
-     prevtpifloating = self.tpifloating
-     self.prevtick = self.curtick
-     self.itemsdone = itdone 
-     try:
-       ticknow = time.monotonic_ns()
-     except:
-       ticknow = time.monotonic()*1000000000.
-     self.curtick = ticknow 
-     self.timeelapsed = (ticknow - self.starttick)
-     self.tpifs = self.timeelapsed / itdone
-     #we need to have previos values
-     if (itdone > 1):
-       self.tpifloating=((self.curtick-self.prevtick)+plen*self.tpifloating) /(plen+1)
-       self.slopefs = ((self.tpifs - prevtpifs) + plen*self.slopefs) /(plen+1)
-       self.slopefloating= ((self.tpifloating-prevtpifloating) + plen*self.slopefloating) /(plen+1)
-       self.timeleftfloating = self.tpifloating * (self.items - self.itemsdone)
-       self.timelefs = self.tpifs * (self.items - self.itemsdone)
-     
-     
-    def gettpifs(self):
-      return(self.tpifs/1000000)
-
-    def gettotal(self):
-      total = (self.curtick - self.starttick)
-      return(total/1000000000)
-
-    def timeleftfloating_sec(self):
-      tl = self.timeleftfloating/1000000000
-      return(tl) 
-      
-    def guesttotal(self):
-      tt = (self.timeelapsed + self.timeleftfloating)/1000000000 
-      return(tt)
-
-    def guesttotalslopefs(self):
-      tpi = self.tpifs + self.slopefs * (self.items - self.itemsdone)
-      tt = (self.timeelapsed + tpi * (self.items - self.itemsdone))/1000000000
-      return(tt)
-
-    def guesttotalslopefloating(self):
-      tpi = self.tpifloating+ self.slopefloating * (self.items - self.itemsdone)
-      tt = (self.timeelapsed + tpi * (self.items - self.itemsdone))/1000000000
-      return(tt)
-
-    def guestleft(self):
-      tpi = self.tpifs + self.slopefs * (self.items - self.itemsdone)
-      tl = (tpi * (self.items - self.itemsdone))/1000000000
-      return(tl) 
-
-    def guestleftfloating(self):
-      tpi = self.tpifloating+ self.slopefloating * (self.items - self.itemsdone)
-      tl = (tpi * (self.items - self.itemsdone))/1000000000
-      return(tl) 
-
-
     
 def progbar(pv,blen):
   bar = ''
@@ -816,6 +668,7 @@ class import_nlf(bpy.types.Operator):
           
         TheFilterCass = C_rawNLFData()
         TheFilterCass.outpath =  obj['inpath']
+        TheFilterCass.minNofBoxes=obj["mNofB"]
         sbx = obj[nOP_Box_X]
         sby = obj[nOP_Box_Y]
         TheFilterCass.box=[sbx,sby]
@@ -830,10 +683,10 @@ class import_nlf(bpy.types.Operator):
             Name='{0:}{1:04d}.json'.format(file,i)
             if zba > 0:
               TheFilterCass.addframe(Name,i-start_frame)
-              #box=readnlf(Name,i - start_frame,box,pre,sf)
+              
             else:
               TheFilterCass.addframe(Name,i)
-              #box=readnlf(Name,i,box,pre,sf)
+              
             progress =  (i-start_frame) * 100/(end_frame-start_frame)
             txt = "{0:06d}:{1:06d} {2:}".format(i,end_frame,progbar(progress,30)) 
             print(txt, end="\r") 
@@ -843,11 +696,23 @@ class import_nlf(bpy.types.Operator):
         fw = int (incr * frw / 100)      
         for ch in TheFilterCass.joints: #broken with Markers Naming
             chstunt = ch
+            '''
             if domirr :
                if chstunt[0] == 'r':
                   chstunt = chstunt.replace('r','l',1)
                elif chstunt[0] == 'l':
                   chstunt = chstunt.replace('l','r',1)
+            '''
+            if domirr :
+               p=chstunt.find('_R')               
+               if (p > -1):
+                 res = chstunt[:p] + '_L' + chstunt[p+2:]
+                 chstunt = res
+               else:   
+                  p=chstunt.find('_L')               
+                  if (p > -1):
+                    res = chstunt[:p] + '_R' + chstunt[p+2:]
+                    chstunt = res
 
             jName = pre + chstunt
             obj = bpy.data.objects.get(jName)
@@ -1100,6 +965,7 @@ class NLFPanel(bpy.types.Panel):
             row.prop(obj, '["%s"]' % (nOP_Box_X),text="MB_X")  
             row.prop(obj, '["%s"]' % (nOP_Box_Y),text="MB_Y")  
             row = layout.row()
+            row.prop(obj, '["%s"]' % ("mNofB"),text="ExpectBoxes")
             row.prop(obj, '["%s"]' % ("domirr"),text="mirror")
 
             row = layout.row()

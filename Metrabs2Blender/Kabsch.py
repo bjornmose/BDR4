@@ -34,6 +34,7 @@ importlib.reload(BVT)
 from BVT import *
 
 CS_KabschOther = "Kabsch2nd"
+CS_ObjEnable   = "nlf"
 
 def find_camera_b_pose(LA, LB):
     """
@@ -112,18 +113,18 @@ def objcoLoc(obj,cname,IDtarget,influence):
 
 
 def createHybrid(obj):
-        hyroot = createEmpty('hyb',0.5,'CIRCLE')
         name_other = obj[CS_KabschOther]
+        hyname = 'hy_'+obj.name+name_other 
+        hyroot = createEmpty(hyname,0.5,'CIRCLE')
         for ch in obj.children:
           name = ch.name
           name2=name.replace(obj.name,name_other ,1)
-          name3=name.replace(obj.name,'hyb' ,1)
+          name3=name.replace(obj.name,hyname ,1)
           hychild = createEmpty(name3,0.1,'SPHERE')
+          hychild.show_name = False
           hychild.parent = hyroot
           objcotrans(hychild,'hy1',name,1.0)
           objcotrans(hychild,'hy2',name2,0.5)
-
-
 
 
 class KabschOperator(bpy.types.Operator):
@@ -136,7 +137,7 @@ class KabschOperator(bpy.types.Operator):
         obj = context.active_object
         i = 0
         try:
-            i=obj["metrabs"]
+            i=obj[CS_ObjEnable]
         except: 
             i = 0
         return i>0
@@ -210,7 +211,7 @@ class MakeHybridOperator(bpy.types.Operator):
         obj = context.active_object
         i = 0
         try:
-            i=obj["metrabs"]
+            i=obj[CS_ObjEnable]
         except: 
             i = 0
         return i>0
@@ -231,7 +232,7 @@ class MakeKabschOperator(bpy.types.Operator):
         obj = context.active_object
         i = 0
         try:
-            i=obj["metrabs"]
+            i=obj[CS_ObjEnable]
         except: 
             i = 0
         return i>0
@@ -254,7 +255,7 @@ class LoopKabschOperator(bpy.types.Operator):
         obj = context.active_object
         i = 0
         try:
-            i=obj["metrabs"]
+            i=obj[CS_ObjEnable]
         except: 
             i = 0
         return i>0
@@ -287,7 +288,7 @@ class KabschPanel(bpy.types.Panel):
         obj = context.active_object
         i = 0
         try:
-            i=obj["metrabs"]
+            i=obj[CS_ObjEnable]
         except: 
             i = 0
         return i>0
@@ -303,7 +304,8 @@ class KabschPanel(bpy.types.Panel):
         try:
             on = obj[CS_KabschOther]
             row = layout.row()
-            row.prop(obj, '["%s"]' % (CS_KabschOther),text=CS_KabschOther)
+            #row.prop(obj, '["%s"]' % (CS_KabschOther),text=CS_KabschOther)
+            row.prop_search(obj,'["%s"]' % (CS_KabschOther),  bpy.data, "objects",text='')
             o = bpy.data.objects.get(on)
             if ( o ):
              
