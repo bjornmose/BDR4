@@ -245,7 +245,6 @@ class C_rawNLFData():
                 if (v>1): #earlier versions may have more boxes but no data
                     pname = self.choose_box(pname,boxes)
                 self.myData[frame] = data[pname]
-                self.joints = data[cs_markers]
                 self.myBoxes[frame] = boxes
                 if self.firstframe > frame : self.firstframe = frame
                 if self.lastframe < frame : self.lastframe = frame
@@ -504,6 +503,10 @@ def completeObjectProperties(obj):
         mNofB=obj["mNofB"] 
     except:
         obj["mNofB"]=-1
+    try:
+        cnFlt=obj["cnFlt"] 
+    except:
+        obj["cnFlt"]=''
     
 
         
@@ -649,7 +652,8 @@ class import_nlf(bpy.types.Operator):
         # read the joints from data 
         Name='{0:}{1:04d}.json'.format(file,start_frame)
         #Filter to select channels 
-        pat= ''
+        cnFlt=obj["cnFlt"]
+        #pat= ''
         #pat= 'Hip_'
         #pat= 'Ank_'
         #pat= 'Chest_'
@@ -658,7 +662,7 @@ class import_nlf(bpy.types.Operator):
         #pat= 'Wrist_'
         #pat= ''
         
-        joints = readNLFJoints(Name,pat)
+        joints = readNLFJoints(Name,cnFlt)
         print('joints from data')
         print(joints)
 
@@ -669,6 +673,7 @@ class import_nlf(bpy.types.Operator):
         TheFilterCass = C_rawNLFData()
         TheFilterCass.outpath =  obj['inpath']
         TheFilterCass.minNofBoxes=obj["mNofB"]
+        TheFilterCass.joints=joints
         sbx = obj[nOP_Box_X]
         sby = obj[nOP_Box_Y]
         TheFilterCass.box=[sbx,sby]
@@ -967,7 +972,7 @@ class NLFPanel(bpy.types.Panel):
             row = layout.row()
             row.prop(obj, '["%s"]' % ("mNofB"),text="ExpectBoxes")
             row.prop(obj, '["%s"]' % ("domirr"),text="mirror")
-
+            row.prop(obj, '["%s"]' % ("cnFlt"),text="CnFilter")
             row = layout.row()
             row.prop(obj, '["%s"]' % ("scaledidvisor"),text="ScaleDiv")  
             row.prop(obj, '["%s"]' % ("tof"),text="filter")  
