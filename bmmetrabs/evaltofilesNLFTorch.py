@@ -323,7 +323,7 @@ def doimage(model,cano_all,marker_names,i,inpattern,fov_degrees,skeleton,max_det
 	with torch.inference_mode(), torch.device('cuda'):
 	     tcano_all = torch.tensor(cano_all, dtype=torch.float32)
 	     weights = model.get_weights_for_canonical_points(tcano_all)
-	     pred = model. detect_poses(image,weights)
+	     pred = model. detect_poses(image,weights,default_fov_degrees=fov_degrees, max_detections=max_detections)
 								
 	#print(msgbarstart,'to numpy ',msgbarend)
 	#print(msgbarstart,'pred ',msgbarend)
