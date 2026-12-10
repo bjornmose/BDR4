@@ -3,6 +3,7 @@
 import os
 import numpy as np
 import torch
+import cv2
 import torchvision  # Must import this for the model to load without error
 
 
@@ -26,7 +27,16 @@ print('Load Model')
 model = torch.jit.load('models/nlf_l_multi.torchscript').cuda().eval()
 
 print('Load Image')
-image = torchvision.io.read_image('input/default/Image0001.png').cuda()
+
+cvImg = cv2.imread('input/default/Image0001.png')
+cvImg = cv2.cvtColor(cvImg, cv2.COLOR_BGR2RGB)
+
+#print(cvImg)
+img = torchvision.transforms.ToTensor()(cvImg).unsqueeze(0).to('cuda')
+img = torchvision.transforms.functional.convert_image_dtype(img, dtype=torch.int8)
+image = img[0]
+
+#image = torchvision.io.read_image('input/default/Image0001.png').cuda()
 
 print('Run')
 with torch.inference_mode(), torch.device('cuda'):
