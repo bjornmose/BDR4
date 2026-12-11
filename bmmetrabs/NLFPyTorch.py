@@ -4,7 +4,8 @@ import os
 import numpy as np
 import torch
 import cv2
-import torchvision  # Must import this for the model to load without error
+#import torchvision  # Must import this for the model to load without error
+from torchvision.transforms import v2 as transforms2
 
 
 home_directory = os.path.expanduser( '~' )
@@ -31,10 +32,34 @@ print('Load Image')
 cvImg = cv2.imread('input/default/Image0001.png')
 cvImg = cv2.cvtColor(cvImg, cv2.COLOR_BGR2RGB)
 
+if(True):
+   cap = cv2.VideoCapture('input/default/BCjerk.mp4')
+   video_length = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) - 1
+   print ("Number of frames: ", video_length)
+   count = 0
+   print ("Converting video..\n")
+   # Start converting the video
+   while cap.isOpened():
+        # Extract the frame
+        ret, cvImg = cap.read()
+        break
+   cap.release()
+
+
+
 #print(cvImg)
-img = torchvision.transforms.ToTensor()(cvImg).unsqueeze(0).to('cuda')
-img = torchvision.transforms.functional.convert_image_dtype(img, dtype=torch.int8)
-image = img[0]
+#img = torchvision.transforms.ToTensor()(cvImg).unsqueeze(0).to('cuda')
+#img = torchvision.transforms.functional.convert_image_dtype(img, dtype=torch.int8)
+#image = img[0]
+
+transImg = transforms2.Compose([
+   transforms2.ToImage(),
+   #transforms2.ToDtype(torch.uint8, scale=True)
+   ])
+
+imgv2 = transImg(cvImg)
+image = imgv2.cuda()
+print('imgv2',imgv2)
 
 #image = torchvision.io.read_image('input/default/Image0001.png').cuda()
 
