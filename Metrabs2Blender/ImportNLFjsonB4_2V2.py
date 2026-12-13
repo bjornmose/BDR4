@@ -548,8 +548,8 @@ class read_nlf_info(bpy.types.Operator):
         with open(name) as json_file:
             data = json.load(json_file)
             print(data)
-            res = data['skeleton']
-            obj['skeleton'] = res
+            #res = data['skeleton']
+            #obj['skeleton'] = res
             res = data['start']
             obj['start_frame'] = res
             res = data['end']
@@ -610,6 +610,7 @@ def progbar(pv,blen):
   
 
 class import_nlf(bpy.types.Operator):
+    """Read NLF data"""
     bl_idname = "object.import_nlf_operator"
     bl_label = "Import nlf data"
 

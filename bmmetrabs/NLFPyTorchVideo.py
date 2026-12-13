@@ -1,9 +1,29 @@
 #!/usr/bin/env python3
+#
+#Author: bjornmose
+#copyright (c) 2024-now, bjornmose, All rights reserved.
+#license: see LICENSE file in the root directory of this source tree.
+#
+#
+
+
+#to do:
+# 
+# variable number of vertices and joints
+# my personal workflow does not require joints, but the code could be modified to handle variable numbers of vertices and joints based on the model used. 
+# for the number and of vertices i use my own blender file (Edit_Markers.blend) to generate the marked vertices and marker names.
+# The number of joints is fixed to 24 for the SMPL model, but could be made variable if needed.
+#  
+#    
+
+
 print('Loading libraries')
 import os
 import numpy as np
 import cv2
 import json
+from Job_ioNLF_PY_torch import Job_io, skeleton
+
 #import torchvision  # Must import this for the model to load without error
 print('Loading torch')
 import torch
@@ -18,6 +38,8 @@ num_verts = 52
 
 cs_joints3d_pat='joints3d_{}'
 cs_vertices3d_pat ='vertices3d_{}'
+cs_OutputPat = '/NLFdata{0:04d}.json'
+cs_configVersion = 3
 
 
 class NLF:
@@ -27,14 +49,59 @@ class NLF:
       self.cano_verts = np.load(f'{home_data}/canonical_verts/Markers{num_verts}.npy')
       self.cano_joints = np.load(f'{home_data}/canonical_joints/smpl.npy')
       self.cano_all = np.concatenate([self.cano_verts, self.cano_joints], axis=0 )
+      self.num_verts = self.cano_verts.shape[0]
+      self.num_joints = self.cano_joints.shape[0]
+      self.in_video = None
       self.video = None
       self.video_length = -1
+      self.start = 0
+      self.end = -1
+      self.outpath = None
       self.model_path = None
+      self.modelname = None
       self.raw_image = None
-      self.num_verts = num_verts
       self.fov = 55.0  # Field of view in degrees
-      self.maxdetections = 1  # Maximum number of detections to consider
+      self.max_detections = 1  # Maximum number of detections to consider
       self.min_confidence = 0.5  # Minimum confidence threshold for detections NOT used in this code but can be used for filtering detections
+      self.outpathViz = None  # Path for visualized output images
+      self.viz = 0
+      self.vizSkeleton = 0
+      self.config_version = cs_configVersion  # Configuration version
+
+   def load_config(self, config_path):
+      with open(config_path, 'r') as f:
+         config = json.load(f)
+      self.config_version = config.get('version', 0)
+      self.modelname = config.get('modelname')
+      self.model_path = home_models + self.modelname
+      self.fov = config.get('fov', 55.0)
+      self.max_detections = config.get('max_detections', 1)
+      self.min_confidence = config.get('min_confidence', 0.5)
+      self.in_video = config.get('in_video')
+      self.outpath = config.get('outpath')
+      self.outpathViz = self.outpath + 'viz'
+      os.makedirs(self.outpath, exist_ok=True)
+      os.makedirs(self.outpathViz, exist_ok=True)
+      self.start = config.get('start', 0)
+      self.end = config.get('end', -1)
+      self.viz = config.get('viz', 0) 
+
+   def writesample_config(self, config_path):   
+      config = {
+         'version': cs_configVersion,
+         'modelname': 'nlf_l_multi.torchscript',
+         'in_video': 'input/video.mp4',
+         'outpath': 'output/',
+         'start': 0,
+         'end': -1,
+         'fov': 55.0,
+         'max_detections': 1,
+         'min_confidence': 0.5,
+         'viz': 0
+      }
+      with open(config_path, 'w') as f:
+         json.dump(config, f, indent=4)
+      print(f"Sample configuration written to {config_path}")
 
    def load_model(self):
       if self.model_path is None:
@@ -75,7 +142,7 @@ class NLF:
       with torch.inference_mode(), torch.device('cuda'):
          tcano_all = torch.tensor(self.cano_all, dtype=torch.float32)
          weights = self.model.get_weights_for_canonical_points(tcano_all)
-         pred = self.model.detect_poses(image, weights,default_fov_degrees=self.fov, max_detections=self.maxdetections )
+         pred = self.model.detect_poses(image, weights,default_fov_degrees=self.fov, max_detections=self.max_detections)
 
       return pred
    
@@ -103,7 +170,7 @@ class NLF:
 
    def DumpNLFjson(self,pred,frame,pat):
     name=pat.format(frame)
-    print('<-out',name)
+    #print('<-out',name, end =" " )
     with open(name, 'w', encoding='utf-8') as jf:
         jdata = {}
         jdata['version'] = 3
@@ -120,7 +187,7 @@ class NLF:
 
         for n in range(len(boxes)):
             verticeskey = cs_vertices3d_pat.format(n)
-            T1,T2 = torch.split(pred['poses3d'][n], [self.num_verts,24],dim=-2)
+            T1,T2 = torch.split(pred['poses3d'][n], [self.num_verts,self.num_joints],dim=-2)
             vertices = T1.numpy(force=True)
             #joints   = T2.numpy(force=True)
             jdata[verticeskey] = []
@@ -134,20 +201,125 @@ class NLF:
 
         json.dump(jdata, jf, ensure_ascii=False, indent=4)
         jf.close()
+
+   def vizualize_results(self,frame_index, pred):
+      boxes = pred['boxes'].numpy(force=True)
+      cvImg = self.raw_image.copy()
+      for x, y, w, h in boxes[:, :4]:
+         cv2.rectangle(cvImg, (int(x), int(y)), (int(x + w), int(y + h)), (0, 255, 0), 2)
+      for n in range(len(boxes)):
+         T1,T2 = torch.split(pred['poses2d'][n], [self.num_verts,self.num_joints],dim=-2)
+         vertices = T1.numpy(force=True)
+         if (self.vizSkeleton):
+            joints   = T2.numpy(force=True)
+            joint_edges = self.model.per_skeleton_joint_edges['smpl_24']
+            jedges = joint_edges.numpy(force=True)
+            for i_start, i_end in jedges:
+               pt1 = tuple(joints[i_start].astype(int))
+               pt2 = tuple(joints[i_end].astype(int)) 
+               cv2.line(cvImg, pt1, pt2, (255, 0, 0), 1)
+
+         for  vert in vertices:
+            pt = tuple(vert.astype(int))
+            cv2.circle(cvImg, pt, 2, (0, 0, 255), -1)
+
+
+      cv2.imwrite(self.outpathViz + f'/Image{frame_index:04d}.png', cvImg)
+
+   def process_video(self):
+      _skipped_frames = 0
+      self.open_video(self.in_video)
+      print("Video:", self.in_video, "Number of frames: ", self.video_length)
+      if self.end == -1 or self.end > self.video_length:
+         self.end = self.video_length
+      if  self.start < 0 or self.start >= self.video_length:
+         self.start = 0
+      self.writeJobInfo(self.outpath+"/jobinfo.json")
+      print(f"Processing frames from {self.start} to {self.end}",end="")
+      for frame_index in range(self.start, self.end + 1):
+         if os.path.exists(self.outpath + cs_OutputPat.format(frame_index)):
+            _skipped_frames += 1
+            continue 
+         print(f"\rProcessing frame {frame_index}/{self.start}-{self.end}", end="")
+         cvImg = self.read_video_frame(frame_index)
+         if cvImg is None:
+            print(f"Error: Could not read frame {frame_index}.")
+            continue
+         self.raw_image = cvImg
+         image = self.transform_image(cvImg)
+         pred = self.run_inference(image)
+         self.DumpNLFjson(pred, frame_index, self.outpath + cs_OutputPat)
+         if self.viz:
+            self.vizualize_results(frame_index, pred) 
+      self.close_video()
+      if _skipped_frames > 0:
+         print(f"\nSkipped {_skipped_frames} frames that were already processed.")
+      if self.viz:
+         self.makeVideofromViz()
+      print("Processing complete. Output saved to:", self.outpath)
+
+   def writeJobInfo(self, filename):
+      with open(filename, 'w', encoding='utf-8') as jf:
+         jdata = {}
+         jdata['version'] = 3
+         jdata['modelname'] = self.modelname
+         jdata['in_video'] = self.in_video
+         jdata['start'] = self.start
+         jdata['end'] = self.end 
+         json.dump(jdata, jf, ensure_ascii=False, indent=4)
+      jf.close()
+
+   def makeVideofromViz(self):
+      # Create a video from the visualized images
+      print("Creating video from visualized images...")
+      image_folder = self.outpathViz
+      video_name = self.outpath + '/VIZ_video.mp4'
+      images = [img for img in os.listdir(image_folder) if img.endswith(".png")]
+      images.sort()  # Ensure the images are in the correct order
+
+      if not images:
+         print("No images found in the visualization folder.")
+         return
+
+      # Get the size of the first image
+      frame = cv2.imread(os.path.join(image_folder, images[0]))
+      height, width, layers = frame.shape
+
+      # Define the codec and create VideoWriter object
+      fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+      out = cv2.VideoWriter(video_name, fourcc, 30.0, (width, height))
+
+      for image in images:
+         img_path = os.path.join(image_folder, image)
+         frame = cv2.imread(img_path)
+         out.write(frame)
+
+      out.release()
+      print(f"Video saved as {video_name}")
+
+
       
 
 b_do_image = False
 def main():
    nlf = NLF()
-   nlf.model_path = 'models/nlf_l_multi.torchscript'
+   try:
+      nlf.load_config('nlf_config.json')
+   except Exception as e:
+      print(f"Error loading config: {e}")
+      nlf.writesample_config('sample_nlf_config.json')
+      print("Sample configuration file 'sample_nlf_config.json' has been created. Please edit it with your settings and rename it to 'nlf_config.json'.")
+      return
+   #nlf.model_path = 'models/nlf_l_multi.torchscript'
    print('Load Model')
    nlf.load_model()
+   '''
    if(b_do_image):
       print('Load Image')
       cvImg = nlf.load_image('input/default/Image0001.png')
    else:
       print('Load Video')
-      nlf.open_video('input/default/BCjerk.mp4')
+      nlf.open_video(nlf.in_video)
       print("Number of frames: ", nlf.video_length)
       cvImg = nlf.read_video_frame(1000)
       nlf.close_video()
@@ -160,6 +332,8 @@ def main():
    pred = nlf.run_inference(image)
    nlf.print_results(pred)
    nlf.print_boxes(pred)
-   nlf.DumpNLFjson(pred,1000,'nlf_{}.json')
+   nlf.DumpNLFjson(pred,1000,nlf.outpath + cs_OutputPat)
+   '''
+   nlf.process_video()
 if __name__ == "__main__":
    main()   
