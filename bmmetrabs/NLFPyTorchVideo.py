@@ -62,7 +62,7 @@ class NLF:
       self.raw_image = None
       self.fov = 55.0  # Field of view in degrees
       self.max_detections = 1  # Maximum number of detections to consider
-      self.min_confidence = 0.5  # Minimum confidence threshold for detections NOT used in this code but can be used for filtering detections
+      self.min_confidence = 0.5  # Minimum confidence threshold for detections 
       self.outpathViz = None  # Path for visualized output images
       self.viz = 0
       self.vizSkeleton = 0
@@ -142,7 +142,7 @@ class NLF:
       with torch.inference_mode(), torch.device('cuda'):
          tcano_all = torch.tensor(self.cano_all, dtype=torch.float32)
          weights = self.model.get_weights_for_canonical_points(tcano_all)
-         pred = self.model.detect_poses(image, weights,default_fov_degrees=self.fov, max_detections=self.max_detections)
+         pred = self.model.detect_poses(image, weights,default_fov_degrees=self.fov, max_detections=self.max_detections, detector_threshold=self.min_confidence)
 
       return pred
    
