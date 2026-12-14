@@ -236,11 +236,14 @@ class NLF:
          self.start = 0
       self.writeJobInfo(self.outpath+"/jobinfo.json")
       print(f"Processing frames from {self.start} to {self.end}",end="")
+      Start_time = cv2.getTickCount()
+      frequency = cv2.getTickFrequency()
       for frame_index in range(self.start, self.end + 1):
          if os.path.exists(self.outpath + cs_OutputPat.format(frame_index)):
             _skipped_frames += 1
             continue 
-         print(f"\rProcessing frame {frame_index}/{self.start}-{self.end}", end="")
+         prog = (frame_index - self.start) / (self.end - self.start + 1) * 100
+         print(f"\rProcessing frame {frame_index}/{self.start}-{self.end} ({prog:.2f}%)", end="")
          cvImg = self.read_video_frame(frame_index)
          if cvImg is None:
             print(f"Error: Could not read frame {frame_index}.")
@@ -251,6 +254,11 @@ class NLF:
          self.DumpNLFjson(pred, frame_index, self.outpath + cs_OutputPat)
          if self.viz:
             self.vizualize_results(frame_index, pred) 
+         End_time = cv2.getTickCount()
+         elapsed_time = (End_time - Start_time) / frequency
+         fps = (frame_index - (self.start + _skipped_frames) + 1) / elapsed_time
+         time_remaining = (self.end - frame_index) / fps
+         print(f" - Time: {elapsed_time:.2f}s - FPS: {fps:.2f} - Remaining: {time_remaining:.2f}s", end="")
       self.close_video()
       if _skipped_frames > 0:
          print(f"\nSkipped {_skipped_frames} frames that were already processed.")
@@ -300,7 +308,6 @@ class NLF:
 
       
 
-b_do_image = False
 def main():
    nlf = NLF()
    try:
@@ -313,27 +320,6 @@ def main():
    #nlf.model_path = 'models/nlf_l_multi.torchscript'
    print('Load Model')
    nlf.load_model()
-   '''
-   if(b_do_image):
-      print('Load Image')
-      cvImg = nlf.load_image('input/default/Image0001.png')
-   else:
-      print('Load Video')
-      nlf.open_video(nlf.in_video)
-      print("Number of frames: ", nlf.video_length)
-      cvImg = nlf.read_video_frame(1000)
-      nlf.close_video()
-   if cvImg is None:
-      print("Error: Could not read image or video frame.")
-      return
-   print('Transform Image')
-   image = nlf.transform_image(cvImg)
-   print('Run Inference')
-   pred = nlf.run_inference(image)
-   nlf.print_results(pred)
-   nlf.print_boxes(pred)
-   nlf.DumpNLFjson(pred,1000,nlf.outpath + cs_OutputPat)
-   '''
    nlf.process_video()
 if __name__ == "__main__":
    main()   
