@@ -298,6 +298,7 @@ class NLF:
       out = cv2.VideoWriter(video_name, fourcc, 30.0, (width, height))
 
       for image in images:
+         print(f"\rAdding {image} to video...",end= "" )
          img_path = os.path.join(image_folder, image)
          frame = cv2.imread(img_path)
          out.write(frame)
