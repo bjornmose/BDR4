@@ -6,194 +6,144 @@ NLF is it! (may be)
 
 https://github.com/isarandi/nlf
 
-using tensorflow  still work though the projet seems to switch to PyTorch .. will work on this later..
-
-Setup:
-a file path for input / output
-on input a bunch of files .. image0001.png ...
-
-on output .json file and optialy viz folders with images in
-
-have a python 3.10 shell with tensorflow (mathplotlib for the viz files)
-
-edit Job_ioV001NLF.py to your needs
-run it 
-
-run 
-evaltofilesNLFmore.py (or so ).. needs some more files (the tf-model itself .. input tensor definition / map info for output)
-
-so now there is a folder with the raw results:
-
-1. suck them into blender (apply filters on the fly)
-2. create armature object
-3. bake the aramture to have all the data in one armature (still raw positions)
-4. derive data usable for a custum rig
-5. drive a rigfy rig with with it 
-
-Some work I did to crop the fruit of :
-
-https://github.com/isarandi/metrabs [1]
-
-in my little blender world on an lunix machine
 
 There are three folders
-## 1. bmmetrabs: Calling METRABS for a sequence of images
+## 1. bmmetrabs: Calling METRABS/NLS for a sequence of images / video files
 ## 2. Metrabs2Blender Cropping results in Blender
-## 3. Metrabs2Blender3_x Cropping results in Blender
-
-## 1. bmmetrabs: Calling METRABS for a sequence of images
-### 1.1 have a python shell with tensorflow installed
-to get there see [1]
-
-works fine without using the GPU
-Want you GPU to run? -> Follow ulysses in TensorFlowGPUHack.txt
-
-``
-jenscave@jenscave-i5:~/Documents/BDR_Root/BDR4/bmmetrabs$ eval "$("$HOME/miniconda3/bin/conda" shell.bash hook)" 
-(base) jenscave@jenscave-i5:~/Documents/BDR_Root/BDR4/bmmetrabs$ conda activate tf-py38
-``
-### 1.2 Edit the file Job_ioV001.py to your needs
-
-### 1.3 run it
-```
-(tf-py38) jenscave@jenscave-i5:~/Documents/BDR_Root/BDR4/bmmetrabs$ ./Job_ioV001.py 
-class __init__ Jobfile e2fjobdefaultMQFOV30.json
-found job is {'version': 3, 'max_detections': 1, 'fov_degrees': 30, 'skeleton': '', 'start': 1, 'end': 10, 'skip': 1, 'viz': 1, 'qual': 10, 'cpu_count': 3, 'create_json': 1, 'inpattern': 'input/default/Image{0:04d}.png', 'outpath': 'output/resdefaultMQFOV30', 'outputpatternjson': '/Posedata{0:04d}.json', 'outputpatternviz': '/viz/Image{0:04d}.png', 'outputpatternviz1': '/viz1/Image{0:04d}.png', 'outputpatternviz2': '/viz2/Image{0:04d}.png'}
-Replace? [y/n] y
-Replaced-> e2fjobdefaultMQFOV30.json
-New job is {'version': 3, 'max_detections': 1, 'fov_degrees': 30, 'skeleton': '', 'start': 1, 'end': 10, 'skip': 1, 'viz': 1, 'qual': 10, 'cpu_count': 3, 'create_json': 1, 'inpattern': 'input/default/Image{0:04d}.png', 'outpath': 'output/resdefaultMQFOV30', 'outputpatternjson': '/Posedata{0:04d}.json', 'outputpatternviz': '/viz/Image{0:04d}.png', 'outputpatternviz1': '/viz1/Image{0:04d}.png', 'outputpatternviz2': '/viz2/Image{0:04d}.png'}
-
-```
-
-NOTE: the destination folders must be there ... otherwise evaltofiles.py will complain! 
-NOTE: the models folders is empty  ! see text in the folder. For now my choices are:
-
-```
-
-    if qual < 1 : 
-        _modelname = './models/metrabs_mob3l_y4t'
-    else: 
-        if qual < 20 : 
-            _modelname = './models/metrabs_eff2s_y4'
-        else:
-            if qual< 50 : 
-                _modelname = './models/metrabs_eff2l_y4'
-            else :
-                _modelname = './models/metrabs_eff2l_y4_360'
-```
-need TF2
-
-```
-#new models 2023 
-#picked from
-#https://istvansarandi.com/dozens/
-    if qual > 199 :
-    	_modelname = './models/metrabs_eff2s_y4_256px_1600k_28ds'
-    	if qual > 215:
-		_modelname = './models/metrabs_eff2s_y4_384px_800k_28ds'
-    	if qual > 225:    	
-    		_modelname = './models/metrabs_eff2l_y4_384px_800k_28ds'
-```
-
-### 1.4 run the job
-
-```
-(tf-py38) jenscave@jenscave-i5:~/Documents/BDR_Root/BDR4/bmmetrabs$ ./evaltofiles.py 
-###e2f#######################################################
- START 
-^^^e2f^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+## 3. Metrabs2Blender3_x Cropping results in Blender deprecated
 
 
-Name of Python script: ./evaltofiles.py
-Argument List:
-len(_cl) 1
-class __init__ Jobfile e2fjobdefaultMQFOV30.json
-{'version': 3, 'max_detections': 1, 'fov_degrees': 30, 'skeleton': '', 'start': 1, 'end': 10, 'skip': 1, 'viz': 1, 'qual': 10, 'cpu_count': 3, 'create_json': 1, 'inpattern': 'input/default/Image{0:04d}.png', 'outpath': 'output/resdefaultMQFOV30', 'outputpatternjson': '/Posedata{0:04d}.json', 'outputpatternviz': '/viz/Image{0:04d}.png', 'outputpatternviz1': '/viz1/Image{0:04d}.png', 'outputpatternviz2': '/viz2/Image{0:04d}.png'}
-Start 1 End 10 Skip 1
-inpattern input/default/Image{0:04d}.png outpath output/resdefaultMQFOV30 json output/resdefaultMQFOV30/Posedata{0:04d}.json viz output/resdefaultMQFOV30/viz/Image{0:04d}.png
-###e2f#######################################################
- load model :) 
-^^^e2f^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-```
-Wait.. 
+## 1.1 kept folders .. adapting to recent work ..(WIP12/2026)
 
-loading takes a while .. with loads of TF output
+nlf_config.json looks like that
+{
+    "version": 3,
+    "modelname": "nlf_l_multi_0.3.2.torchscript",
+    "in_video": "/home/BADUSER/evilstuff/input/Video.mp4",
+    "outpath": "/home/BADUSER/evilstuff/output/MyKinkyOutput",
+    "start": 0,
+    "end": 30000,
+    "fov": 55.0,
+    "max_detections": 1,
+    "min_confidence": 0.5,
+    "viz": 1
+}
 
-.... 1rst result
-```
-<-out output/resdefaultMQFOV30/Posedata0001.json
-output/resdefaultMQFOV30/viz/Image0001.png
+setting up:
+NLFPyTorchVideo.py
 
-....
-```
-finally you may see
-```
-Frame Loop  9  maxrss:  5864248
-###e2f#######################################################
- DONE :) 
-^^^e2f^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-```
-....
-### 1.5 Results
-There should be a bunch of JSON files in the destination folder:
-```
-jenscave@jenscave-i5:~/Documents/BDR_Root/BDR4/bmmetrabs/output/resdefaultMQFOV30$ ls
-jobinfo.json       Posedata0002.json  Posedata0004.json  Posedata0006.json  Posedata0008.json  viz
-Posedata0001.json  Posedata0003.json  Posedata0005.json  Posedata0007.json  Posedata0009.json
-```
-The optional viz folder holds images visualizing the results. The Posedata files hold the data to go on.
-At this point you are free to go where ever you want. Data is JSON and can be imported by any tool of your choice.
+inside set:
+home_directory = os.path.expanduser( '~' )
+home_models = home_directory+'/where_ever_tofind_the_model/modelstf2/'
+home_data = home_directory+'/where_ever_tofind_the_model/nlf_data_files/'
+num_verts = 52
+
+if you realy want you can load the canoverts
+however with the Blender Script "NFL_canon.py"
+defining your own markers is the way to to go .. you are free to use mine
+
+define markers with:
+1.open new blender file
+2.load script .. run it
+3.create Cano for orientation
+4.drag markers to your gusto
+5.store them
+or use 
+
+Editmarkers.blend found in "Metrabs2Blender" which uses "NFL_canon.py" 
+
+
+there in NLFPyTorchVideo.py:
+define which 3d vertices you want the NLF-model to work on 
+class NLF:
+   def __init__(self):
+      self.model = None 
+      self.marker_names = np.load(f'{home_data}/canonical_verts/MarkerNames{num_verts}.npy')
+      self.cano_verts = np.load(f'{home_data}/canonical_verts/Markers{num_verts}.npy')
+      self.cano_joints = np.load(f'{home_data}/canonical_joints/smpl.npy')
 
 
 
-## 2. Metrabs2Blender Cropping results in Blender 2.79a
-Most of the work happens here.
-Wrapper classes are used to match latest Blender Versions.
+run:
+NLFPyTorchVideo.py
+
+if lucky you will have
+2 folders ..  one containing *.json files and a movie the other images to visualize the output of nlf
 
 
-## 3. Metrabs2Blender3_x Cropping results in Blender 3.x (3.2, 3.5 worked fine for me)
-For some reasons I prefer to use 2.79 for some tasks in my tiny shell .. so this folder will update less frequently on this topic.
-Blender files are 3.5 
-*.py files should work for 2.79 - 3.5 however I did not understand in which collecion(s) the empties are created any why
+## 4.1
+.yml looks like ths
 
+name: pyto
+channels:
+  - conda-forge
+dependencies:
+  - _openmp_mutex=4.5=20_gnu
+  - bzip2=1.0.8=hda65f42_10
+  - ca-certificates=2026.11.20=hbd8a1cb_0
+  - ld_impl_linux-64=2.46.1=default_hbd61a6d_103
+  - libexpat=2.9.0=hd2095e1_0
+  - libffi=3.7.0=h81df57d_1
+  - libgcc=16.2.0=ha9f2e26_7
+  - libgomp=16.2.0=he0feb66_7
+  - liblzma=5.8.3=hb03c661_1
+  - libnsl=2.0.1=hb9d3cd8_1
+  - libpython=3.12.16=ha57cdbe_0_cpython
+  - libsqlite=3.54.1=h0737f62_101
+  - libuuid=2.42.4=hcfc3c73_1
+  - libxcrypt=4.4.38=h280c20c_0
+  - libzlib=1.3.2=h25fd6f3_3
+  - ncurses=6.6=hdb14827_1
+  - openssl=3.6.5=h781a0a9_0
+  - packaging=26.3=pyhc364b38_0
+  - pip=26.2.2=pyh8b19718_2
+  - python=3.12.16=h5f976f7_0_cpython
+  - readline=8.3=hd6e31c0_1
+  - setuptools=84.2.1=pyhe730653_0
+  - tk=8.6.13=noxft_h1df4ec4_4
+  - tzdata=2026e=h5d301ff_0
+  - wheel=0.48.0=pyhd8ed1ab_0
+  - zstd=1.5.7=hb78ec9c_7
+  - pip:
+    - Jinja2==3.1.6
+    - MarkupSafe==3.0.3
+    - contourpy==1.4.0
+    - cuda-bindings==12.9.7
+    - cuda-pathfinder==1.6.0
+    - cuda-toolkit==12.6.3
+    - cycler==0.12.1
+    - filelock==4.2.4
+    - fonttools==4.68.0
+    - fsspec==2026.9.0
+    - kiwisolver==1.5.1
+    - matplotlib==3.11.2
+    - mpmath==1.3.0
+    - networkx==3.7
+    - numpy==2.5.4
+    - nvidia-cublas-cu12==12.6.4.1
+    - nvidia-cuda-cupti-cu12==12.6.80
+    - nvidia-cuda-nvrtc-cu12==12.6.85
+    - nvidia-cuda-runtime-cu12==12.6.77
+    - nvidia-cudnn-cu12==9.10.2.21
+    - nvidia-cufft-cu12==11.3.0.4
+    - nvidia-cufile-cu12==1.11.1.6
+    - nvidia-curand-cu12==10.3.7.77
+    - nvidia-cusolver-cu12==11.7.1.2
+    - nvidia-cusparse-cu12==12.5.4.2
+    - nvidia-cusparselt-cu12==0.7.1
+    - nvidia-nccl-cu12==2.29.3
+    - nvidia-nvjitlink-cu12==12.6.85
+    - nvidia-nvshmem-cu12==3.4.5
+    - nvidia-nvtx-cu12==12.6.77
+    - opencv-python==5.1.0.95
+    - pillow==13.0.0
+    - pyparsing==3.3.3
+    - python-dateutil==4.0.0
+    - sympy==1.14.0
+    - torch==2.13.0+cu126
+    - torchvision==0.28.0+cu126
+    - triton==3.7.1
+    - typing_extensions==4.16.0
+    - tzdata==2026.6
 
-
-### Reading data to a bunch of 'empies'
-On 2023 I decided to take another way:
-ImportMetrabsjsonB27_B3_3.py should work fine with b2.7x and b3.x most 2.8x will fail. 
-The new version has buttons:
-#### to set the input path 'Find Data'
-hidden features:
-ZBA=1 import starting at frame 0 otherways the frame range given by the jobfile will be used
-#### to read jobinfo.json 'read metrabs job'
-
-#### to create the bunch of empties 'import metrabs data'
-hidden features:
-all the joints given in the first 'posedataxxxx.json' given wil be created unless a filter inside the py script is given
-
-####
-#### to create an armature with bones according the first posedata.json file given 'Create Armature Rest'
-if A_link is set it will create constraints to the empties
-#### baking armature actions
-i do with my tiny clonemotion.py script
-
-Once the script 'ImportMetrabsjsonV004.py' ran in blender the object panel will have a button 'Make metrabs root' 
-This will generate some 'custom properties' and some new items in the objects 'Metrabs' panel.
-Once you have set the path variable there to the 'destination' folder it will enable the job reading and the importing button.
-The script 'job reading' will evaluate the file 'jobinfo' and some of the object properties will be adjusted to read the data.
-The script behind the import botton will do its very best to build a bunch of empties with actions attached. 
-
-### Link to armature
-So now we have a cloud of empties moving .. how to make my charater move?
-Tricky but possible using constraints .. to be continued
-Best 4 now LinkArmV004.py in MetrabsDemoLink.blend (2.79)
-Best 4 now LinkArmV005.py in no file yet (3.x) would expect to work in MetrabsDemoLink.blend (2.79) loaded in 3.x
-
-
-## on uTube
-
-https://www.youtube.com/watch?v=yiU9tS6l2VU
-https://www.youtube.com/watch?v=VgyKScXE33I
-https://www.youtube.com/watch?v=r_s-iVQXNf0
-
-
+prefix: "/home/BADUSER/micromamba/envs/pyto"
