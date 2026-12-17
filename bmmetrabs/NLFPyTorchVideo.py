@@ -40,6 +40,7 @@ cs_joints3d_pat='joints3d_{}'
 cs_vertices3d_pat ='vertices3d_{}'
 cs_OutputPat = '/NLFdata{0:04d}.json'
 cs_configVersion = 3
+cs_jobresults = '/NLF_results.json'
 
 
 class NLF:
@@ -80,8 +81,10 @@ class NLF:
       self.in_video = config.get('in_video')
       self.outpath = config.get('outpath')
       self.outpathViz = self.outpath + 'viz'
+      self.outpathPacked = self.outpath + 'Packed'
       os.makedirs(self.outpath, exist_ok=True)
       os.makedirs(self.outpathViz, exist_ok=True)
+      os.makedirs(self.outpathPacked, exist_ok=True)
       self.start = config.get('start', 0)
       self.end = config.get('end', -1)
       self.viz = config.get('viz', 0) 
@@ -262,6 +265,7 @@ class NLF:
       self.close_video()
       if _skipped_frames > 0:
          print(f"\nSkipped {_skipped_frames} frames that were already processed.")
+      self.collect_and_write_results(self.outpathPacked + cs_jobresults)
       if self.viz:
          self.makeVideofromViz()
       print("Processing complete. Output saved to:", self.outpath)
@@ -281,7 +285,11 @@ class NLF:
       # Create a video from the visualized images
       print("Creating video from visualized images...")
       image_folder = self.outpathViz
-      video_name = self.outpath + '/VIZ_video.mp4'
+      video_name = self.outpathPacked + '/VIZ_video.mp4'
+      if os.path.exists(video_name):
+         print(f"Existing video found: {video_name}")
+         print("Please remove or rename the existing video before creating a new one.")
+         return
       images = [img for img in os.listdir(image_folder) if img.endswith(".png")]
       images.sort()  # Ensure the images are in the correct order
 
@@ -306,8 +314,35 @@ class NLF:
       out.release()
       print(f"Video saved as {video_name}")
 
+   def collect_results(self):
+      # Collect results from all JSON files in the output directory
+      results = {}
+      results['version'] = 3
+      results['modelname'] = self.modelname
+      results['in_video'] = self.in_video
+      results['start'] = self.start
+      results['end'] = self.end  
+      for frame_index in range(self.start, self.end + 1):
+         print(f"\rCollecting results for frame {frame_index}/{self.start}-{self.end}", end="")
+         json_file = self.outpath + cs_OutputPat.format(frame_index)
+         if os.path.exists(json_file):
+            with open(json_file, 'r', encoding='utf-8') as jf:
+               try:
+                  jdata = json.load(jf)
+               except json.JSONDecodeError:
+                  print(f"Error decoding JSON from {json_file}")
+                  jdata = {}  
+               results[f"frame_{frame_index}"] = jdata     
+      return results
+   
+   def write_results(self, results, filename):
+      with open(filename, 'w', encoding='utf-8') as f:
+         json.dump(results, f, ensure_ascii=False, indent=4)   
 
-      
+   def collect_and_write_results(self, filename):
+      results = self.collect_results()
+      self.write_results(results, filename)
+      print(f"Collected results written to {filename}")
 
 def main():
    nlf = NLF()
