@@ -706,8 +706,13 @@ class import_nlf(bpy.types.Operator):
            joints = readNLFJoints(Name,cnFlt)
            onefile = True
         except:
-           Name='{0:}{1:04d}.json'.format(file,start_frame)
-           joints = readNLFJoints(Name,cnFlt)
+           pass
+        
+        if (joints is None):
+            Name='{0:}{1:04d}.json'.format(file,start_frame)
+            joints = readNLFJoints(Name,cnFlt)
+            onefile = False
+
         print('joints from data')
         print(joints)
 
