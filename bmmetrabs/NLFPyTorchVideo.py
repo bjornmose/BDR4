@@ -317,11 +317,22 @@ class NLF:
    def collect_results(self):
       # Collect results from all JSON files in the output directory
       results = {}
-      results['version'] = 3
+      results['version'] = 4
       results['modelname'] = self.modelname
       results['in_video'] = self.in_video
       results['start'] = self.start
-      results['end'] = self.end  
+      results['end'] = self.end
+      results['markers'] = []
+      results['restpos'] = []  
+
+      for mark in self.marker_names:
+         results['markers'].append(mark.astype(str))
+
+      _scale=1000.
+      for vert,mark in zip(self.cano_verts,self.marker_names):
+         results['restpos'].append([mark.astype(str),_scale*vert[0].astype(float) ,_scale*vert[1].astype(float) , _scale*vert[2].astype(float)])   
+
+
       for frame_index in range(self.start, self.end + 1):
          print(f"\rCollecting results for frame {frame_index}/{self.start}-{self.end}", end="")
          json_file = self.outpath + cs_OutputPat.format(frame_index)
@@ -329,6 +340,7 @@ class NLF:
             with open(json_file, 'r', encoding='utf-8') as jf:
                try:
                   jdata = json.load(jf)
+                  del jdata['markers'] # Remove the 'markers' key from individual frame data
                except json.JSONDecodeError:
                   print(f"Error decoding JSON from {json_file}")
                   jdata = {}  
