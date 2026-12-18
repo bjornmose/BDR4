@@ -36,6 +36,7 @@ cs_inputCollection = "NLF_Input"
 cs_vertices_3d     = "vertices3d"
 cs_markers         = "markers"
 cs_vertices_3dv    = "vertices3d_{}"
+cs_inCombFile      = "inCombFile"
 
 
 
@@ -165,6 +166,7 @@ def makejoints(parent,joints,pre):
 def readNLFJoints(name,pat):
     res =[]
     print('Filter:',pat)
+    print('File:',name)
     try: 
         with open(name) as json_file:
             data = json.load(json_file)
@@ -251,6 +253,39 @@ class C_rawNLFData():
         except:
             print('Failed to read/process',name)
         return
+
+    def addAllFrames(self,name,start,end):
+        try: 
+        #if(True):
+            with open(name) as json_file:
+                data = json.load(json_file)
+                for nframe in range (start,end+1):
+                    key = "frame_{}".format(nframe)
+                    try:
+                        frame = data[key]
+                        pname = cs_vertices_3dv.format(0)
+                    except KeyError:
+                        print('Missing Frame',nframe)
+                        continue
+                    boxes = frame['boxes'] # at least on box must be there
+                    if (self.minNofBoxes > len(boxes)):
+                        print('Boxes Missing',nframe)
+                        continue
+                    pname = self.choose_box(pname,boxes)
+                    zbFrame = nframe - start
+                    try:
+                        self.myData[zbFrame] = frame[pname]
+                    except:
+                        print('Verts Missing at:',nframe)
+                        continue
+                    self.myBoxes[zbFrame] = boxes
+                    if self.firstframe > zbFrame : self.firstframe = zbFrame
+                    if self.lastframe < zbFrame : self.lastframe = zbFrame
+        except:
+            print('Failed to read/process',name)
+        return
+
+
     
     def extract_all(self):
         for ch in self.joints:
@@ -528,7 +563,7 @@ class read_nlf_info(bpy.types.Operator):
             i = 0
         try:
             p=obj["inpath"]
-            p += "jobinfo.json"
+            p += obj[cs_inCombFile]
             #print(p)
             if p != None:
                 if os.path.exists(p):
@@ -542,14 +577,11 @@ class read_nlf_info(bpy.types.Operator):
 
     def execute(self, context):
         obj = context.active_object
-        name = obj['inpath']+"jobinfo.json"
-        print('******read jobinfo.json *******')
+        name = obj['inpath']+obj[cs_inCombFile]
+        print('******read json *******')
         print(name)
         with open(name) as json_file:
             data = json.load(json_file)
-            print(data)
-            #res = data['skeleton']
-            #obj['skeleton'] = res
             res = data['start']
             obj['start_frame'] = res
             res = data['end']
@@ -644,14 +676,18 @@ class import_nlf(bpy.types.Operator):
         zba=obj["ZBA"]
         domirr=obj["domirr"]
 
+        combfile = obj[cs_inCombFile]             
+        if (combfile.find('result')):
+            print('combo file')
+
         pre = obj.name + '_'
         file = obj['inpath']+obj["infile"] 
         start_frame = obj["start_frame"]
         incr = obj[nOB_FilterInc]
         end_frame = obj["end_frame"] + incr
         print(file,start_frame,end_frame,incr)
-        # read the joints from data 
-        Name='{0:}{1:04d}.json'.format(file,start_frame)
+
+
         #Filter to select channels 
         cnFlt=obj["cnFlt"]
         #pat= ''
@@ -662,15 +698,22 @@ class import_nlf(bpy.types.Operator):
         #pat= 'Ank_'
         #pat= 'Wrist_'
         #pat= ''
-        
-        joints = readNLFJoints(Name,cnFlt)
+
+        # read the joints from data 
+        onefile = False
+        try:
+           Name =  obj['inpath']+combfile
+           joints = readNLFJoints(Name,cnFlt)
+           onefile = True
+        except:
+           Name='{0:}{1:04d}.json'.format(file,start_frame)
+           joints = readNLFJoints(Name,cnFlt)
         print('joints from data')
         print(joints)
 
         makejoints(obj,joints,pre) 
         makeactions_3d_res = makeactions_3d(joints,pre)
             
-          
         TheFilterCass = C_rawNLFData()
         TheFilterCass.outpath =  obj['inpath']
         TheFilterCass.minNofBoxes=obj["mNofB"]
@@ -684,18 +727,20 @@ class import_nlf(bpy.types.Operator):
         else:
             TheFilterCass.dir_Y = 1.
 
-        #read all frames from source
-        for i in range (start_frame ,end_frame):
-            Name='{0:}{1:04d}.json'.format(file,i)
-            if zba > 0:
-              TheFilterCass.addframe(Name,i-start_frame)
-              
-            else:
-              TheFilterCass.addframe(Name,i)
-              
-            progress =  (i-start_frame) * 100/(end_frame-start_frame)
-            txt = "{0:06d}:{1:06d} {2:}".format(i,end_frame,progbar(progress,30)) 
-            print(txt, end="\r") 
+        if (onefile) :
+            Name =  obj['inpath']+combfile
+            TheFilterCass.addAllFrames(name=Name,start=start_frame,end=end_frame)
+        else:    
+            #read all frames from source
+            for i in range (start_frame ,end_frame):
+                Name='{0:}{1:04d}.json'.format(file,i)
+                if zba > 0:
+                    TheFilterCass.addframe(Name,i-start_frame)
+                else:
+                    TheFilterCass.addframe(Name,i)
+                progress =  (i-start_frame) * 100/(end_frame-start_frame)
+                txt = "{0:06d}:{1:06d} {2:}".format(i,end_frame,progbar(progress,30)) 
+                print(txt, end="\r") 
 
         print('First',TheFilterCass.firstframe,'Last',TheFilterCass.lastframe)
         TheFilterCass.extract_all()
@@ -781,7 +826,6 @@ class import_nlf(bpy.types.Operator):
             bpy.context.scene.frame_end = end_frame
 
 
-        print(txt)
         print('updated',makeactions_3d_res[0],'created',makeactions_3d_res[1],'of',makeactions_3d_res[2],'actions')
         print('importNLFJson----------------End' )
         return {'FINISHED'}        
@@ -814,10 +858,11 @@ def set_importpath(context, filepath, use_some_setting):
     obj = context.active_object
     completeObjectProperties(obj)
     obj["inpath"] = os.path.dirname(filepath)+'/'
+    obj[cs_inCombFile] = os.path.basename(filepath)
     try:
         f = open(filepath, 'r', encoding='utf-8')
         data = f.read()
-        print(data)
+        #print(data)
         f.close()
     except:
         print('Failed to open',filepath)
